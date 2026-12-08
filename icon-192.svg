@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <rect width="192" height="192" rx="40" fill="#070a18"/>
+  <defs>
+    <linearGradient id="g" x1="0.3" y1="0.2" x2="0.8" y2="0.85">
+      <stop offset="0" stop-color="#7b4bff"/>
+      <stop offset="1" stop-color="#ff4b9b"/>
+    </linearGradient>
+  </defs>
+  <circle cx="96" cy="96" r="62" fill="url(#g)" stroke="#ffc94d" stroke-width="7"/>
+  <text x="96" y="127" font-family="Arial, sans-serif" font-size="88" font-weight="bold" text-anchor="middle" fill="#ffffff">A</text>
+</svg>

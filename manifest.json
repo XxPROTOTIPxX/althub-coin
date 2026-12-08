@@ -1,0 +1,17 @@
+{
+  "name": "AltHub Coin",
+  "short_name": "AltHub",
+  "description": "Крипто-кликер и казино AltHub",
+  "lang": "ru",
+  "start_url": "./althub-coin.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070a18",
+  "theme_color": "#070a18",
+  "icons": [
+    { "src": "icons/icon-192.svg", "sizes": "192x192", "type": "image/svg+xml" },
+    { "src": "icons/icon-512.svg", "sizes": "512x512", "type": "image/svg+xml" },
+    { "src": "icons/icon-512-maskable.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
