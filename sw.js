@@ -1,4 +1,4 @@
-const CACHE = "althub-coin-v1";
+const CACHE = "althub-coin-v2";
 const ASSETS = ["./", "./althub-coin.html", "./manifest.json"];
 self.addEventListener("install", (e) => {
   self.skipWaiting();
