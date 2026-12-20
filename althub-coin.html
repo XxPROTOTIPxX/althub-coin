@@ -553,8 +553,8 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opa
       <button class="m-x" data-close="adminOverlay">✕</button>
     </div>
     <div class="sub-tabs" id="adminTabs" style="margin-top:0">
-      <button class="stab active" data-a="main">Панель</button>
-      <button class="stab" data-a="check">Проверка</button>
+      <button class="stab active" data-a="main" onclick="switchAdminTab('main')">Панель</button>
+      <button class="stab" data-a="check" onclick="switchAdminTab('check')">Проверка</button>
     </div>
     <div class="m-body">
       <div id="adminMain">
