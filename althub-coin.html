@@ -634,10 +634,30 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opa
 
 <script>
 /* ---------- Состояние ---------- */
-const SAVE_KEY = "althub-coin-v2";
+const SAVE_KEY = "althub-coin-" + myTGid();
 const DAY = 86400000;
 const GOLD_CHANCE = 0.005;
 const COIN_PRICE_USD = 0.001; // 1000 ALTHUB = 1 USD
+
+/* ================= СЕРВЕРНАЯ СИНХРОНИЗАЦИЯ =================
+   Кликер сохраняет S локально (быстро) и зеркалирует на сервер.
+   Сервер хранит состояние по каждому telegram-аккаунту -> у каждого свой прогресс.
+   URL_SERVER замените на адрес вашего API после деплоя на Bot-Hosting,
+   например: const URL_SERVER = "https://mygame.apps.bot-hosting.cloud/api";
+*/
+const URL_SERVER = "__API_URL__"; // ← замените после деплоя (без слэша в конце)
+const OWNER_ID = "8123695234";  // ← ваш Telegram user_id (владелец админ-панели)
+let USER_TOKEN = localStorage.getItem("althub_token") || ""; // токен текущего игрока
+
+function getTGUser() {
+  try {
+    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe) {
+      return window.Telegram.WebApp.initDataUnsafe.user || null;
+    }
+  } catch (e) {}
+  return null;
+}
+function myTGid() { const u = getTGUser(); return u ? String(u.id) : "local"; }
 
 function defaultState(){
   return {
@@ -660,9 +680,65 @@ function defaultState(){
   };
 }
 let S = defaultState();
-function save(){ S.lastEnergy=Date.now(); S.lastOffline=Date.now(); try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
+
+// Сетевые помощники для API
+function api(path, opts) {
+  return fetch(URL_SERVER + path, Object.assign({
+    method: 'GET',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + USER_TOKEN }
+  }, opts)).then(r => r.json().catch(() => ({})));
+}
+
+// Сохранение: локально (мгновенно) + асинхронно на сервер (зеркало)
+function save(){
+  S.lastEnergy=Date.now(); S.lastOffline=Date.now();
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){}
+  if (URL_SERVER && URL_SERVER.indexOf("__API_URL__") === -1 && USER_TOKEN) {
+    api('/me/state', { method:'POST', body: JSON.stringify({ state: S }) }).catch(()=>{});
+  }
+}
+
+// Авторизация: гарантируем аккаунт на сервере под наш telegram-id
+async function ensureAccount() {
+  if (!URL_SERVER || URL_SERVER.indexOf("__API_URL__") !== -1) return; // заглушка — работаем локально без API
+  const tid = myTGid();
+  try {
+    let res = await api('/auth/login', { method:'POST', body: JSON.stringify({ login:'tg_' + tid }) });
+    if (!res.ok || !res.token) {
+      // регистрируем, если ещё нет аккаунта
+      res = await api('/auth/register', { method:'POST', body: JSON.stringify({ login:'tg_' + tid, nick: (getTGUser() && getTGUser().first_name) || 'Игрок', startCoins: 0 }) });
+    }
+    if (res && res.token) {
+      USER_TOKEN = res.token;
+      try{ localStorage.setItem("althub_token", res.token); }catch(e){}
+      // загружаем серверное состояние, если оно есть, и игрок без сохранённого локально
+      if (res.user && res.user.state && Object.keys(res.user.state).length) {
+        const local = loadRaw();
+        if (!local) { S = Object.assign(defaultState(), res.user.state); localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }
+      }
+      // обновляем интерфейс под загруженное состояние
+      try{ refreshAll(); updateGoldUI(); }catch(e){}
+    }
+  } catch(e) {}
+}
+function loadRaw(){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY)); }catch(e){ return null; } }
+
+// Является ли текущий игрок владельцем (для админ-панели).
+// Внутри Telegram — только по user_id. Если Telegram недоступен (локальный
+// предпросмотр вне Telegram / на GitHub Pages без WebApp) — админка открывается
+// по паролю, чтобы владелец мог попасть в неё при тестировании.
+function isOwner(){
+  if (!getTGUser()) return true; // вне Telegram — пропускаем по паролю
+  return OWNER_ID && myTGid() === String(OWNER_ID);
+}
+
+// Подстановка реального ID для сессионного имени
+function sessionNick(){ const u=getTGUser(); return u ? (u.first_name||'Игрок') : "P user_007"; }
+
 function load(){
   try{ const p=JSON.parse(localStorage.getItem(SAVE_KEY)); if(p) S=Object.assign(defaultState(),p); }catch(e){}
+  // Если имя/никнейм ещё дефолт — подставим имя из Telegram
+  if (S.nick === "P user_007") S.nick = sessionNick();
   checkStreak();
 }
 function fmt(n){
@@ -1271,6 +1347,7 @@ function switchTabWithSub(name){ switchTab(name); }
 /* ---------- Инициализация ---------- */
 function init(){
   load();
+  ensureAccount(); // подключить серверный аккаунт по telegram-id (если API задан)
   const tapZone = $id("mintBtn").closest(".tap-zone") || $id("mintBtn").parentElement;
   tapZone.addEventListener("click",e=>{
     if(e.target.closest(".mint-btn")){ doTap(); }
@@ -1331,6 +1408,8 @@ function init(){
   });
   let _adminBusy=false;
   function openAdminWithPass(){
+    // Админ-панель доступна ТОЛЬКО владельцу (по telegram-id). У остальных игроков скрыта.
+    if (!isOwner()){ toast("У тебя нет доступа к панели"); return; }
     if(_adminBusy) return;
     _adminBusy=true;
     const inp=$id("passInput"), err=$id("passErr");
