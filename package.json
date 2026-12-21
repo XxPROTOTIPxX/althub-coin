@@ -1,0 +1,14 @@
+{
+  "name": "althub-api",
+  "version": "1.0.0",
+  "description": "Публичный API для кликера AltHub Coin — аккаунты, балансы, транзакции, магазин, API-ключи для ботов и приложений. Без внешних зависимостей (только встроенный Node.js).",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "license": "MIT"
+}
