@@ -25,7 +25,7 @@ function resolveSecret() {
 }
 const CFG = {
   host: process.env.HOST || '0.0.0.0',
-  port: Number(process.env.PORT) || 8080,
+  port: Number(process.env.SERVER_PORT) || Number(process.env.PORT) || 8080,
   secret: resolveSecret(),
   dbFile: process.env.DB_FILE || './data/db.json',
   antiFraud: {
