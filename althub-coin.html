@@ -1385,12 +1385,15 @@ function init(){
   const vipEl=$id("vipChip");
   vipEl.style.cursor="pointer";
   vipEl.style.webkitTapHighlightColor="transparent";
+  vipEl.style.touchAction="none";
   let vipHold=false, vipHoldTimer=null;
-  function startVipHold(){ vipHoldTimer=setTimeout(()=>{ vipHold=true; toast("👑 Отпускай, откроешь админку"); },1500); }
+  function startVipHold(e){ if(e&&e.preventDefault){ try{e.preventDefault();}catch(_){} } vipHold=false; vipHoldTimer=setTimeout(()=>{ vipHold=true; toast("👑 Отпускай, откроешь админку"); },1500); }
   function endVipHold(){ clearTimeout(vipHoldTimer); if(vipHold){ vipHold=false; openAdminWithPass(); } }
-  vipEl.addEventListener("pointerdown",startVipHold);
-  vipEl.addEventListener("pointerup",endVipHold);
-  vipEl.addEventListener("pointercancel",endVipHold);
+  vipEl.addEventListener("mousedown",startVipHold);
+  vipEl.addEventListener("touchstart",startVipHold,{passive:false});
+  vipEl.addEventListener("mouseup",endVipHold);
+  vipEl.addEventListener("touchend",endVipHold);
+  vipEl.addEventListener("touchcancel",endVipHold);
   vipEl.addEventListener("mouseleave",endVipHold);
 
 
