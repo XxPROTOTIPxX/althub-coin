@@ -1395,14 +1395,15 @@ function init(){
   vipEl.addEventListener("touchend",endVipHold);
   vipEl.addEventListener("touchcancel",endVipHold);
   vipEl.addEventListener("mouseleave",endVipHold);
+  // Одинарный тап — открыть админку
+  vipEl.addEventListener("click",()=>{ if(vipHoldTimer) return; openAdminWithPass(); });
 
 
   // ЗАП_ОСТАВИТЬ ПРОФИЛЬ без ТриГГЕРА (удален triple-click и hold-баланса)let _adminBusy=false;
   function openAdminWithPass(){
     // Админ-панель доступна ТОЛЬКО владельцу (по telegram-id). У остальных игроков скрыта.
     if (!isOwner()){ toast("У тебя нет доступа к панели"); return; }
-    if(_adminBusy) return;
-    _adminBusy=true;
+    _adminBusy=false;
     const inp=$id("passInput"), err=$id("passErr");
     inp.value=""; err.style.display="none";
     openOverlay("passOverlay");
