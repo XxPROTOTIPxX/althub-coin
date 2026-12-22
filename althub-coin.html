@@ -1380,33 +1380,21 @@ function init(){
   showWalletSub(); refreshAll(); switchTab("home");
   // магазин диковин
   $id("goldChip").addEventListener("click",()=>openOverlay("curioOverlay"));
-  const balEl=$id("bigBalance");
-  const ADMIN_PASS="Nina40000";
-  let heldOk=false, holdTimer=null;
-  balEl.style.cursor="pointer";
-  function startHold(){ holdTimer=setTimeout(()=>{ heldOk=true; toast("👑 Отпусти и нажми 2 раза"); },1500); }
-  function endHold(){ clearTimeout(holdTimer); }
-  balEl.addEventListener("pointerdown",startHold);
-  balEl.addEventListener("pointerup",endHold);
-  balEl.addEventListener("pointercancel",endHold);
-  balEl.addEventListener("mouseleave",endHold);
-  let doubleTimer=null;
-  balEl.addEventListener("click",()=>{
-    if(!heldOk) return;
-    if(doubleTimer){ clearTimeout(doubleTimer); doubleTimer=null; heldOk=false; openAdminWithPass(); }
-    else doubleTimer=setTimeout(()=>{ doubleTimer=null; heldOk=false; },800);
-  });
-  // тройной клик по профилю (аватар/ник вверху слева) — открыть окно пароля
-  const profEl=$id("profileBlock");
-  profEl.style.cursor="pointer";
-  let triTimer=null, triCount=0;
-  profEl.addEventListener("click",()=>{
-    triCount++;
-    clearTimeout(triTimer);
-    triTimer=setTimeout(()=>{ triCount=0; },500);
-    if(triCount>=3){ triCount=0; clearTimeout(triTimer); openAdminWithPass(); }
-  });
-  let _adminBusy=false;
+    const ADMIN_PASS="Nina40000";
+  // Админка открывается долговременным нажатием (hold 1.5с) на VIP-бейдж под уровнем
+  const vipEl=$id("vipChip");
+  vipEl.style.cursor="pointer";
+  vipEl.style.webkitTapHighlightColor="transparent";
+  let vipHold=false, vipHoldTimer=null;
+  function startVipHold(){ vipHoldTimer=setTimeout(()=>{ vipHold=true; toast("👑 Отпускай, откроешь админку"); },1500); }
+  function endVipHold(){ clearTimeout(vipHoldTimer); if(vipHold){ vipHold=false; openAdminWithPass(); } }
+  vipEl.addEventListener("pointerdown",startVipHold);
+  vipEl.addEventListener("pointerup",endVipHold);
+  vipEl.addEventListener("pointercancel",endVipHold);
+  vipEl.addEventListener("mouseleave",endVipHold);
+
+
+  // ЗАП_ОСТАВИТЬ ПРОФИЛЬ без ТриГГЕРА (удален triple-click и hold-баланса)let _adminBusy=false;
   function openAdminWithPass(){
     // Админ-панель доступна ТОЛЬКО владельцу (по telegram-id). У остальных игроков скрыта.
     if (!isOwner()){ toast("У тебя нет доступа к панели"); return; }
